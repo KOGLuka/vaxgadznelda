@@ -1,0 +1,6 @@
+{
+  "name": "ერთიანი საგამოცდო პლატფორმა",
+  "description": "სემესტრები, საგნები, ტესტები და ბილეთები, დამხმარე მასალები, PDF ბიბლიოთეკა და ვრცელი სტატისტიკა",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,17 @@
+# Cloudflare Pages & Functions Configuration
+# Deploy frontend + /functions/api/* together:
+#   npm run build && npx wrangler pages deploy dist
+#
+# In Cloudflare Dashboard -> Pages -> Settings -> Environment Variables & Bindings:
+#   - Secrets / Variables: GEMINI_API_KEY, ADMIN_ACCESS_CODE (or DEVELOPER_ACCESS_CODE), BSSA_ACCESS_CODE, SESSION_SECRET, CORS_ORIGIN
+#   - Optional Meme Vars: MEMES_BASE_URL, MEMES_MANIFEST, MEMES_UPLOAD_SECRET
+#   - Optional R2 Bucket Binding: Variable name = MEMES_BUCKET
+
+name = "ertiani-sagamocdo-platforma"
+compatibility_date = "2025-05-01"
+pages_build_output_dir = "dist"
+
+# Uncomment after creating your R2 bucket (`npx wrangler r2 bucket create bssa-memes`):
+# [[r2_buckets]]
+# binding = "MEMES_BUCKET"
+# bucket_name = "bssa-memes"
