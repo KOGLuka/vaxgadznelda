@@ -151,7 +151,6 @@ export const CompactWorkspaceBar: React.FC<CompactWorkspaceBarProps> = ({
     { id: 'formulas', defaultLabel: 'ფორმულები' },
     { id: 'materials', defaultLabel: 'დამატებითი მასალა' },
     { id: 'personal_builder', defaultLabel: 'პირადი ატვირთვა' },
-    { id: 'builder', defaultLabel: 'ბაზის მართვა', adminOnly: true },
   ];
 
   const visibleNavTabs = navTabs.filter(

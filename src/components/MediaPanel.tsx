@@ -173,7 +173,24 @@ export const MediaPanel: React.FC<MediaPanelProps> = ({
   onToggleYtExpanded,
   onMediaTabChange,
 }) => {
-  const [mediaTab, setMediaTab] = useState<'memes' | 'yt' | 'music' | 'pomodoro'>('memes');
+  const [mediaTab, setMediaTab] = useState<'memes' | 'yt' | 'music' | 'pomodoro'>(() => {
+    try {
+      const saved = localStorage.getItem('ep_media_tab');
+      if (saved === 'memes' || saved === 'yt' || saved === 'music' || saved === 'pomodoro') {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'memes';
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_media_tab', mediaTab);
+    } catch {
+      // ignore
+    }
+  }, [mediaTab]);
   const [pomoMode, setPomoMode] = useState<'focus' | 'short' | 'long'>('focus');
   const [pomoFocusMin, setPomoFocusMin] = useState<number>(25);
   const [pomoSecondsLeft, setPomoSecondsLeft] = useState<number>(25 * 60);
@@ -204,7 +221,20 @@ export const MediaPanel: React.FC<MediaPanelProps> = ({
   const [spotifySrc, setSpotifySrc] = useState(SPOTIFY_PRESETS[0].embedUrl);
   const [spotifyStatus, setSpotifyStatus] = useState(SPOTIFY_PRESETS[0].title);
   const [spotifyLoading, setSpotifyLoading] = useState(false);
-  const [musicLoop, setMusicLoop] = useState(true);
+  const [musicLoop, setMusicLoop] = useState(() => {
+    try {
+      return localStorage.getItem('ep_music_loop') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_music_loop', musicLoop ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [musicLoop]);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const ytFrameRef = useRef<HTMLIFrameElement>(null);

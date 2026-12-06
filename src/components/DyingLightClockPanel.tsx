@@ -12,6 +12,7 @@ interface DyingLightClockPanelProps {
   xpTotal: number;
   goalCurrent: number;
   goalTarget: number;
+  streakDays?: number;
   lang?: AppLanguage;
   compact?: boolean;
 }
@@ -142,6 +143,7 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
   xpTotal,
   goalCurrent,
   goalTarget,
+  streakDays = 0,
   lang = 'ka',
   compact = false,
 }) => {
@@ -181,8 +183,15 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
               {digitalClock}
               <span className="text-[11px] ml-1" style={{ color: 'var(--muted)' }}>{ampm}</span>
             </div>
-            <div className="text-xs font-mono tabular-nums mt-1" style={{ color: 'var(--subj-text)' }}>
-              XP {xpTotal} · {goalCurrent}/{goalTarget}
+            <div className="text-xs font-mono tabular-nums mt-1 flex items-center gap-1.5 flex-wrap" style={{ color: 'var(--subj-text)' }}>
+              <span>XP {xpTotal}</span>
+              <span style={{ color: 'var(--border)' }}>·</span>
+              <span>{goalCurrent}/{goalTarget}</span>
+              <span style={{ color: 'var(--border)' }}>·</span>
+              <span className="inline-flex items-center gap-0.5 text-amber-400 font-bold" title={lang === 'en' ? 'Daily Streak' : 'დღიური სტრიკი'}>
+                <Flame size={12} className="fill-amber-400" />
+                <span>{streakDays} {lang === 'en' ? (streakDays === 1 ? 'day' : 'days') : 'დღე'}</span>
+              </span>
             </div>
           </div>
         </div>
@@ -361,21 +370,46 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
       </div>
 
       <div
-        className="w-full pt-3 text-center space-y-1"
+        className="w-full pt-3 text-center space-y-2"
         style={{ borderTop: '1px solid var(--border)' }}
       >
+        <div className="space-y-1">
+          <div
+            className="text-[11px] font-dl-hud font-bold uppercase tracking-wider flex items-center justify-center gap-1"
+            style={{ color: 'var(--subj-text)' }}
+          >
+            <Flame size={12} />
+            <span>{lang === 'en' ? 'XP POINTS' : 'ქულა / XP'}</span>
+          </div>
+          <div className="font-mono text-xl font-bold tracking-tight tabular-nums leading-none">
+            {xpTotal.toLocaleString()}
+          </div>
+          <div className="text-[11px] font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+            {lang === 'en' ? 'GOAL' : 'მიზანი'} {goalCurrent}/{goalTarget}
+          </div>
+        </div>
+
+        {/* Daily Study Streak Section */}
         <div
-          className="text-[11px] font-dl-hud font-bold uppercase tracking-wider flex items-center justify-center gap-1"
-          style={{ color: 'var(--subj-text)' }}
+          className="w-full pt-2.5 flex flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-2"
+          style={{
+            background: 'var(--dl-subcard-bg)',
+            border: '1px solid var(--border)',
+          }}
         >
-          <Flame size={12} />
-          <span>{lang === 'en' ? 'XP POINTS' : 'ქულა / XP'}</span>
-        </div>
-        <div className="font-mono text-xl font-bold tracking-tight tabular-nums leading-none">
-          {xpTotal.toLocaleString()}
-        </div>
-        <div className="text-[11px] font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
-          {lang === 'en' ? 'GOAL' : 'მიზანი'} {goalCurrent}/{goalTarget}
+          <div
+            className="text-[11px] font-dl-hud font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
+            style={{ color: 'var(--subj-accent)' }}
+          >
+            <Flame size={13} className="text-amber-400 fill-amber-400" />
+            <span>{lang === 'en' ? 'DAY STREAK' : 'სტრიკი'}</span>
+          </div>
+          <div className="font-mono text-xl font-black tracking-tight tabular-nums leading-none flex items-baseline gap-1" style={{ color: 'var(--text)' }}>
+            <span className="text-amber-400">{streakDays}</span>
+            <span className="text-[11px] font-sans font-bold" style={{ color: 'var(--muted)' }}>
+              {lang === 'en' ? (streakDays === 1 ? 'day' : 'days') : 'დღე'}
+            </span>
+          </div>
         </div>
       </div>
     </aside>

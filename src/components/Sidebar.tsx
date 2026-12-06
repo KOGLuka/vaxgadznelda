@@ -890,6 +890,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="truncate">{t('nav_admin', lang)}</span>
                 </button>
               )}
+
+              <button
+                id="sbBuilder"
+                type="button"
+                className={`sb-item-btn ${activeView === 'builder' ? 'active' : ''}`}
+                onClick={() => {
+                  onSelectView('builder');
+                  closeMobileIfNeeded();
+                }}
+              >
+                <Layers size={15} className="shrink-0" style={{ color: 'var(--subj-accent)' }} />
+                <span className="truncate">{lang === 'en' ? 'Database Management' : 'ბაზის მართვა'}</span>
+              </button>
             </div>
           )}
         </div>

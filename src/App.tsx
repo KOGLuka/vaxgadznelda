@@ -381,7 +381,22 @@ export default function App() {
   const [currentSubj, setCurrentSubj] = useState<string>(
     () => initialWorkspace?.subjKey || 'math_abi'
   );
-  const [activeView, setActiveView] = useState<MainView>('dashboard');
+  const [activeView, setActiveView] = useState<MainView>(() => {
+    try {
+      const saved = localStorage.getItem('ep_active_view');
+      if (saved && typeof saved === 'string') return saved as MainView;
+    } catch {
+      // ignore
+    }
+    return 'dashboard';
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_active_view', activeView);
+    } catch {
+      // ignore
+    }
+  }, [activeView]);
   useEffect(() => {
     saveLastWorkspaceSession({
       track,
@@ -390,9 +405,35 @@ export default function App() {
     });
   }, [track, currentSubj, currentSemester]);
   const [newSemesterInput, setNewSemesterInput] = useState('');
-  const [autoNext, setAutoNext] = useState(false);
+  const [autoNext, setAutoNext] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ep_auto_next') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_auto_next', autoNext ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [autoNext]);
   const [jumpInput, setJumpInput] = useState('');
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ep_sound_muted') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_sound_muted', muted ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [muted]);
 
   // Sidebars, modals, drawers
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
@@ -506,7 +547,22 @@ export default function App() {
   const [questionMapOpen, setQuestionMapOpen] = useState(false);
   const [scratchpadOpen, setScratchpadOpen] = useState(false);
   const [scratchpadText, setScratchpadText] = useState('');
-  const [studyTimerMode, setStudyTimerMode] = useState<'study' | 'break'>('study');
+  const [studyTimerMode, setStudyTimerMode] = useState<'study' | 'break'>(() => {
+    try {
+      const saved = localStorage.getItem('ep_timer_mode');
+      if (saved === 'study' || saved === 'break') return saved;
+    } catch {
+      // ignore
+    }
+    return 'study';
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_timer_mode', studyTimerMode);
+    } catch {
+      // ignore
+    }
+  }, [studyTimerMode]);
   const [studyTimerSec, setStudyTimerSec] = useState(25 * 60);
   const [studyTimerRunning, setStudyTimerRunning] = useState(false);
 
@@ -652,7 +708,20 @@ export default function App() {
   }, []);
 
   // Media states (Cloudflare R2/CDN + Free Supabase/Links + IndexedDB Local Memes + Music)
-  const [memeCardVisible, setMemeCardVisible] = useState(false);
+  const [memeCardVisible, setMemeCardVisible] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ep_media_player_open') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ep_media_player_open', memeCardVisible ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [memeCardVisible]);
   const [cloudMemes, setCloudMemes] = useState<{
     right: string[];
     wrong: string[];
@@ -5521,6 +5590,7 @@ export default function App() {
   }
 
   const xpTotalHud = store.xpPoints || store.allTime.correct * 10;
+  const currentStreakDays = store.streakDays || (goalProgress.current > 0 ? 1 : 0);
   const showHudClockRail =
     !store.focusMode &&
     !examSimActive &&
@@ -5680,6 +5750,7 @@ export default function App() {
                     xpTotal={xpTotalHud}
                     goalCurrent={goalProgress.current}
                     goalTarget={goalProgress.target}
+                    streakDays={currentStreakDays}
                     lang={lang}
                   />
                 )}
@@ -6432,6 +6503,7 @@ export default function App() {
                         xpTotal={xpTotalHud}
                         goalCurrent={goalProgress.current}
                         goalTarget={goalProgress.target}
+                        streakDays={currentStreakDays}
                         lang={lang}
                       />
                     </div>
@@ -9045,6 +9117,7 @@ export default function App() {
                 xpTotal={xpTotalHud}
                 goalCurrent={goalProgress.current}
                 goalTarget={goalProgress.target}
+                streakDays={currentStreakDays}
                 lang={lang}
               />
             )}
