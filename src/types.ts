@@ -474,7 +474,7 @@ export interface SavedDeckProgress {
   topic: string;
   examYear?: number | null;
   examVariant?: string | null;
-  taskKind?: 'all' | 'listening' | 'text_edit';
+  taskKind?: 'all' | 'standard' | 'listening' | 'text_edit';
   currentIdx: number;
   activeNums: number[];
   weakNums: number[];
@@ -830,7 +830,7 @@ export interface SubjectDeckState {
   topic: string;
   examYear?: number | null;
   examVariant?: string | null;
-  taskKind?: 'all' | 'listening' | 'text_edit';
+  taskKind?: 'all' | 'standard' | 'listening' | 'text_edit';
   allDeck: DeckQuestion[];
   activeDeck: DeckQuestion[];
   currentIdx: number;

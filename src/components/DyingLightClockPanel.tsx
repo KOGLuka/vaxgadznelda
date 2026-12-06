@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, Pause, Play, RotateCcw } from 'lucide-react';
+import { Check, Flame, Pause, Play, RotateCcw } from 'lucide-react';
 import type { AppLanguage } from '../utils/i18n';
 
 interface DyingLightClockPanelProps {
@@ -16,6 +16,16 @@ interface DyingLightClockPanelProps {
   lang?: AppLanguage;
   compact?: boolean;
 }
+
+const WEEK_DAYS = [
+  { key: 'mon', label: 'ორშ' },
+  { key: 'tue', label: 'სამ' },
+  { key: 'wed', label: 'ოთხ' },
+  { key: 'thu', label: 'ხუთ' },
+  { key: 'fri', label: 'პარ' },
+  { key: 'sat', label: 'შაბ' },
+  { key: 'sun', label: 'კვი' },
+];
 
 function AnalogWatchFace({
   hours,
@@ -166,9 +176,12 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
   const tMins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const tSecs = String(secondsLeft % 60).padStart(2, '0');
 
+  // Today day of week index: 0 = Mon (ორშ), ..., 6 = Sun (კვი)
+  const todayDayIdx = (now.getDay() + 6) % 7;
+
   if (compact) {
     return (
-      <div className="dl-clock-compact flex lg:hidden items-center justify-between gap-2.5 px-3 py-2.5 mb-2.5 rounded-lg">
+      <div className="dl-clock-compact flex lg:hidden items-center justify-between gap-2.5 px-3 py-2.5 mb-2.5 rounded-xl border border-[var(--border)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <AnalogWatchFace
             hours={hours24}
@@ -188,8 +201,8 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
               <span style={{ color: 'var(--border)' }}>·</span>
               <span>{goalCurrent}/{goalTarget}</span>
               <span style={{ color: 'var(--border)' }}>·</span>
-              <span className="inline-flex items-center gap-0.5 text-amber-400 font-bold" title={lang === 'en' ? 'Daily Streak' : 'დღიური სტრიკი'}>
-                <Flame size={12} className="fill-amber-400" />
+              <span className="inline-flex items-center gap-0.5 text-[#ff5426] font-bold" title={lang === 'en' ? 'Daily Streak' : 'დღიური სტრიკი'}>
+                <Flame size={12} className="fill-[#ff5426]" />
                 <span>{streakDays} {lang === 'en' ? (streakDays === 1 ? 'day' : 'days') : 'დღე'}</span>
               </span>
             </div>
@@ -261,11 +274,12 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
   return (
     <aside
       aria-label={lang === 'en' ? 'Clock and Focus Timer' : 'საათი და ფოკუს-ტაიმერი'}
-      className="dl-clock-rail hidden lg:flex flex-col items-center justify-between py-4 px-3.5 shrink-0 select-none"
+      className="dl-clock-rail hidden lg:flex flex-col items-center justify-between py-4 px-3 shrink-0 select-none overflow-y-auto nice-scroll gap-3"
     >
       <div className="w-full flex flex-col items-center gap-3">
+        {/* Digital & Analog Watch */}
         <div className="text-center">
-          <div className="font-mono text-[1.32rem] font-bold tracking-tight tabular-nums leading-none">
+          <div className="font-mono text-[1.28rem] font-bold tracking-tight tabular-nums leading-none">
             {digitalClock}
             <span className="text-xs ml-0.5 font-semibold" style={{ color: 'var(--muted)' }}>
               {ampm}
@@ -273,22 +287,23 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
           </div>
         </div>
 
-        <div className="py-1">
+        <div className="py-0.5">
           <AnalogWatchFace
             hours={hours24}
             minutes={mins}
             seconds={secs}
-            size={94}
+            size={88}
             timerProgressPct={timerProgressPct}
             timerActive={timerRunning}
           />
         </div>
 
+        {/* Focus Timer Section */}
         <div
-          className="w-full pt-3 mt-1 flex flex-col items-center gap-2"
+          className="w-full pt-2.5 flex flex-col items-center gap-2"
           style={{ borderTop: '1px solid var(--border)' }}
         >
-          <span className="text-[11px] font-dl-hud font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+          <span className="text-[10px] font-dl-hud font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
             {lang === 'en' ? 'FOCUS TIMER' : 'ფოკუს-ტაიმერი'}
           </span>
 
@@ -296,7 +311,7 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
             <button
               type="button"
               onClick={() => onSwitchTimerMode('study')}
-              className="flex-1 py-1.5 rounded-md text-xs font-bold cursor-pointer transition-colors min-h-[30px]"
+              className="flex-1 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors min-h-[28px]"
               style={{
                 background: timerMode === 'study' ? 'var(--subj-soft)' : 'transparent',
                 color: timerMode === 'study' ? 'var(--subj-text)' : 'var(--muted)',
@@ -308,7 +323,7 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
             <button
               type="button"
               onClick={() => onSwitchTimerMode('break')}
-              className="flex-1 py-1.5 rounded-md text-xs font-bold cursor-pointer transition-colors min-h-[30px]"
+              className="flex-1 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors min-h-[28px]"
               style={{
                 background: timerMode === 'break' ? 'var(--subj-soft)' : 'transparent',
                 color: timerMode === 'break' ? 'var(--subj-text)' : 'var(--muted)',
@@ -320,7 +335,7 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
           </div>
 
           <div
-            className="font-mono text-2xl font-extrabold tabular-nums tracking-tight leading-none my-0.5"
+            className="font-mono text-xl font-extrabold tabular-nums tracking-tight leading-none my-0.5"
             style={{ color: secondsLeft === 0 ? 'var(--ok)' : 'var(--text)' }}
           >
             {tMins}:{tSecs}
@@ -341,7 +356,7 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
               type="button"
               onClick={onToggleTimer}
               aria-label={timerRunning ? 'პაუზა' : 'დაწყება'}
-              className="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold min-h-[34px] flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-1 px-2 rounded-lg text-xs font-bold min-h-[30px] flex items-center justify-center gap-1.5 cursor-pointer"
               style={{
                 background: timerRunning ? 'var(--warn-bg)' : 'var(--subj-soft)',
                 border: `1px solid ${timerRunning ? 'var(--warn)' : 'var(--subj-accent)'}`,
@@ -356,7 +371,7 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
               onClick={onResetTimer}
               title="განულება"
               aria-label="ტაიმერის განულება"
-              className="w-8 h-[34px] rounded-lg flex items-center justify-center cursor-pointer"
+              className="w-7 h-[30px] rounded-lg flex items-center justify-center cursor-pointer"
               style={{
                 background: 'var(--card-2)',
                 border: '1px solid var(--border)',
@@ -369,47 +384,99 @@ export const DyingLightClockPanel: React.FC<DyingLightClockPanelProps> = ({
         </div>
       </div>
 
-      <div
-        className="w-full pt-3 text-center space-y-2"
-        style={{ borderTop: '1px solid var(--border)' }}
-      >
-        <div className="space-y-1">
-          <div
-            className="text-[11px] font-dl-hud font-bold uppercase tracking-wider flex items-center justify-center gap-1"
-            style={{ color: 'var(--subj-text)' }}
-          >
-            <Flame size={12} />
-            <span>{lang === 'en' ? 'XP POINTS' : 'ქულა / XP'}</span>
+      {/* Right-Hand Tactical Streak Banner (Matching Screenshot Design) */}
+      <div className="w-full space-y-2.5 pt-1">
+        <div
+          className="w-full rounded-2xl p-3 flex flex-col gap-2.5 transition-all shadow-sm"
+          style={{
+            background: 'linear-gradient(145deg, rgba(255, 126, 66, 0.14) 0%, rgba(255, 84, 38, 0.06) 100%), var(--card)',
+            border: '1px solid rgba(255, 110, 48, 0.28)',
+          }}
+        >
+          {/* Header Row with Flame + Day Count */}
+          <div className="flex items-center gap-2.5">
+            <div className="relative shrink-0">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#ff7e42] to-[#ff4514] text-white shadow-md shadow-orange-500/25">
+                <Flame size={20} className="fill-white stroke-white" />
+              </div>
+            </div>
+            <div className="min-w-0 flex-1 text-left">
+              <div className="text-lg font-black tracking-tight leading-none text-[#ff5426]">
+                {streakDays} <span className="text-xs font-extrabold text-[#d2431a]">დღე ზედიზედ</span>
+              </div>
+              <div className="text-[10.5px] font-semibold text-[#b84c26] dark:text-[#ff9270] mt-1 leading-tight line-clamp-1">
+                {streakDays === 0
+                  ? 'ივარჯიშე დღეს და აანთე სტრიკი'
+                  : 'სტრიკი აქტიურია! ყოჩაღ!'}
+              </div>
+            </div>
           </div>
-          <div className="font-mono text-xl font-bold tracking-tight tabular-nums leading-none">
-            {xpTotal.toLocaleString()}
+
+          {/* 7 Weekday Circles Row */}
+          <div className="grid grid-cols-7 gap-1 w-full pt-0.5">
+            {WEEK_DAYS.map((d, idx) => {
+              const isToday = idx === todayDayIdx;
+              const studied = isToday
+                ? goalCurrent > 0 || streakDays > 0
+                : idx < todayDayIdx
+                ? streakDays >= todayDayIdx - idx
+                : false;
+
+              return (
+                <div key={d.key} className="flex flex-col items-center gap-1">
+                  <span
+                    className={`text-[9.5px] font-bold tracking-tight ${
+                      isToday ? 'text-[#ff5426]' : 'text-gray-400 dark:text-gray-400'
+                    }`}
+                  >
+                    {d.label}
+                  </span>
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    {studied ? (
+                      <span className="w-5 h-5 rounded-full bg-[#ff5426] text-white flex items-center justify-center shadow-xs">
+                        <Check size={10} strokeWidth={3} />
+                      </span>
+                    ) : isToday ? (
+                      <span className="w-5 h-5 rounded-full border-2 border-[#ff5426] flex items-center justify-center">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#ff5426]" />
+                      </span>
+                    ) : (
+                      <span className="w-5 h-5 rounded-full border border-dashed border-gray-400/50 bg-gray-200/40 dark:bg-gray-800/40" />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <div className="text-[11px] font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
-            {lang === 'en' ? 'GOAL' : 'მიზანი'} {goalCurrent}/{goalTarget}
+
+          {/* Bottom Streak Legend */}
+          <div className="flex items-center justify-between text-[9.5px] font-semibold text-[#8a523e] dark:text-[#ffab91] pt-2 border-t border-[rgba(255,110,48,0.2)] w-full">
+            <div className="flex items-center gap-1">
+              <span className="w-3.5 h-3.5 rounded-full bg-[#ff5426] text-white flex items-center justify-center text-[7px] shrink-0">
+                <Check size={8} strokeWidth={3} />
+              </span>
+              <span>ივარჯიშე</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="w-3.5 h-3.5 rounded-full border-2 border-[#ff5426] flex items-center justify-center shrink-0">
+                <span className="w-1 h-1 rounded-full bg-[#ff5426]" />
+              </span>
+              <span className="text-[#ff5426] font-bold">დღეს</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="w-3.5 h-3.5 rounded-full border border-dashed border-gray-400/60 bg-gray-300/30 shrink-0" />
+              <span>გარეშე</span>
+            </div>
           </div>
         </div>
 
-        {/* Daily Study Streak Section */}
+        {/* Compact XP / Goal Indicator */}
         <div
-          className="w-full pt-2.5 flex flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-2"
-          style={{
-            background: 'var(--dl-subcard-bg)',
-            border: '1px solid var(--border)',
-          }}
+          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-mono tabular-nums"
+          style={{ background: 'var(--card-2)', border: '1px solid var(--border)' }}
         >
-          <div
-            className="text-[11px] font-dl-hud font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
-            style={{ color: 'var(--subj-accent)' }}
-          >
-            <Flame size={13} className="text-amber-400 fill-amber-400" />
-            <span>{lang === 'en' ? 'DAY STREAK' : 'სტრიკი'}</span>
-          </div>
-          <div className="font-mono text-xl font-black tracking-tight tabular-nums leading-none flex items-baseline gap-1" style={{ color: 'var(--text)' }}>
-            <span className="text-amber-400">{streakDays}</span>
-            <span className="text-[11px] font-sans font-bold" style={{ color: 'var(--muted)' }}>
-              {lang === 'en' ? (streakDays === 1 ? 'day' : 'days') : 'დღე'}
-            </span>
-          </div>
+          <span className="font-bold text-[#ff5426]">XP {xpTotal.toLocaleString()}</span>
+          <span style={{ color: 'var(--muted)' }}>მიზანი: {goalCurrent}/{goalTarget}</span>
         </div>
       </div>
     </aside>

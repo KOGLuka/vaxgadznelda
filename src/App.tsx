@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRightLeft,
   Award,
   Bookmark,
@@ -5891,7 +5892,7 @@ export default function App() {
                   const matchesFilter = (st?: {
                     examYear?: number | null;
                     examVariant?: string | null;
-                    taskKind?: 'all' | 'listening' | 'text_edit';
+                    taskKind?: 'all' | 'standard' | 'listening' | 'text_edit';
                   }) =>
                     Boolean(st) &&
                     (st!.examYear ?? null) === reqYear &&
@@ -5999,18 +6000,26 @@ export default function App() {
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    {track === 'abiturient' && (
-                      <button
-                        type="button"
-                        className="ep-focus-hide ep-btn !py-1.5 !px-2.5 text-xs min-h-[34px] font-bold inline-flex items-center gap-1.5"
-                        style={{ borderColor: 'var(--subj-accent)', color: 'var(--subj-text)' }}
-                        onClick={() => setAbiturientHubStep(true)}
-                      >
-                        <Layers size={13} />
-                        <span className="hidden sm:inline">წლები და ვარიანტები</span>
-                        <span className="sm:hidden">წლები</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="ep-focus-hide ep-btn !py-1.5 !px-3 text-xs min-h-[34px] font-bold inline-flex items-center gap-1.5 shadow-sm"
+                      style={{
+                        background: 'var(--card-2)',
+                        borderColor: 'var(--subj-accent)',
+                        color: 'var(--subj-text)',
+                      }}
+                      onClick={() => {
+                        if (track === 'abiturient') {
+                          setAbiturientHubStep(true);
+                        } else {
+                          setActiveView('dashboard');
+                        }
+                      }}
+                      title="საგნების ჩამონათვალში დაბრუნება"
+                    >
+                      <ArrowLeft size={14} />
+                      <span>← უკან საგნებზე</span>
+                    </button>
 
                     <button
                       type="button"
@@ -6046,35 +6055,6 @@ export default function App() {
                       <SlidersHorizontal size={13} />
                       <span>ხელსაწყოები</span>
                       {quizToolsOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSubjectCatalogCollapsed((v) => !v)}
-                      aria-expanded={!subjectCatalogCollapsed}
-                      title={
-                        subjectCatalogCollapsed
-                          ? lang === 'en'
-                            ? 'Expand subject selector'
-                            : 'საგნების პანელის გაშლა'
-                          : lang === 'en'
-                          ? 'Collapse subject selector'
-                          : 'საგნების პანელის აკეცვა'
-                      }
-                      className={`ep-focus-hide ep-btn !py-1.5 !px-2.5 text-xs min-h-[34px] font-bold inline-flex items-center gap-1 ${
-                        !subjectCatalogCollapsed ? 'active' : ''
-                      }`}
-                    >
-                      {subjectCatalogCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-                      <span>
-                        {subjectCatalogCollapsed
-                          ? lang === 'en'
-                            ? 'Subjects'
-                            : 'საგნები'
-                          : lang === 'en'
-                          ? 'Collapse'
-                          : 'აკეცვა'}
-                      </span>
                     </button>
                   </div>
                 </div>
@@ -6131,7 +6111,8 @@ export default function App() {
                   )}
                 </div>
 
-                {!subjectCatalogCollapsed && (
+                {/* Subject selector disabled during quiz - users navigate back to choose subjects */}
+                {false && (
                   <div className="ep-focus-hide space-y-2.5 pt-1">
                 {/* Horizontal Semesters Bar + Inline '+' Button */}
                 {(track === 'bssa' || track === 'personal') && (semesters.length > 0 || canManageContent) && (

@@ -607,7 +607,7 @@ body.sb-open .dl-hud-stage {
 }
 
 .dl-clock-rail {
-  width: 172px;
+  width: 240px;
   border-left: 1px solid var(--border);
   background: rgba(10, 12, 16, 0.34);
   z-index: 1;

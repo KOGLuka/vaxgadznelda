@@ -929,6 +929,14 @@ export function filterDeck(
     pool = pool.filter(
       (q) => q.questionKind === 'text_edit' || Boolean(q.incorrectText && q.correctText)
     );
+  } else if (state.taskKind === 'standard') {
+    pool = pool.filter(
+      (q) =>
+        q.questionKind !== 'listening' &&
+        !q.audioUrl &&
+        q.questionKind !== 'text_edit' &&
+        !(q.incorrectText && q.correctText)
+    );
   }
   if (state.mode === 'wrong') {
     return pool.filter((q) => state.weakNums.has(q.num));

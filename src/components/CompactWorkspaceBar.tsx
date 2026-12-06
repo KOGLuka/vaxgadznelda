@@ -185,7 +185,7 @@ export const CompactWorkspaceBar: React.FC<CompactWorkspaceBarProps> = ({
             <span>{t('focus_mode', lang)}</span>
           </span>
 
-          {subjects.length > 0 && onSelectSubject && (
+          {subjects.length > 0 && onSelectSubject && activeView !== 'quiz' && (
             <select
               value={currentSubj}
               onChange={(e) => onSelectSubject(e.target.value)}
